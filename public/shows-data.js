@@ -137,7 +137,7 @@
       url: 'https://partiful.com/e/uuURFjbAScACXo1gppXV'
     },
     {
-      date: '2026-11-27',
+      date: '2026-11-25',
       venue: 'CLUBSGIVING @ COMET TAVERN',
       location: 'Seattle, WA',
       url: 'https://www.instagram.com/p/Df0qmdHOLm_/'
