@@ -159,9 +159,17 @@
       location: 'Seattle, WA'
     },
     {
+      date: '2026-12-12',
+      venue: '1nemoresong'
+    },
+    {
       date: '2026-12-18',
       venue: "Kickin' It",
       location: 'Seattle, WA'
+    },
+    {
+      date: '2026-12-31',
+      venue: 'NYE Party @ Good Bar'
     },
     {
       date: '2027-01-28',
