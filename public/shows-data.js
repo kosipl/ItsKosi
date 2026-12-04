@@ -160,7 +160,8 @@
     },
     {
       date: '2026-12-12',
-      venue: '1nemoresong'
+      venue: '1nemoresong',
+      location: 'Seattle, WA'
     },
     {
       date: '2026-12-18',
@@ -169,7 +170,8 @@
     },
     {
       date: '2026-12-31',
-      venue: 'NYE Party @ Good Bar'
+      venue: 'NYE Party @ Good Bar',
+      location: 'Seattle, WA'
     },
     {
       date: '2027-01-28',
