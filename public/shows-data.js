@@ -155,7 +155,7 @@
     },
     {
       date: '2026-12-04',
-      venue: 'Private Event',
+      venue: 'Kgodd Album Pre-Release Party - Invite Only',
       location: 'Seattle, WA'
     },
     {
