@@ -174,7 +174,8 @@
     {
       date: '2026-12-18',
       venue: "Kickin' It",
-      location: 'Seattle, WA'
+      location: 'Seattle, WA',
+      url: 'https://partiful.com/e/CCCKhhWjOxhx9h4slmCR?c=br5b2MLj'
     },
     {
       date: '2026-12-31',
