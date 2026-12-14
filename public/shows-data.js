@@ -191,7 +191,8 @@
     {
       date: '2027-01-15',
       venue: 'Familiar Faces @ The Crocodile',
-      location: 'Seattle, WA'
+      location: 'Seattle, WA',
+      url: 'https://laylo.com/laylo-2a1yamj/1CEz4C?utm_medium=social&utm_source=linktree&utm_campaign=seattle+%E2%80%A2+fri+jan+15th'
     },
     {
       date: '2027-01-21',
