@@ -159,9 +159,17 @@
       location: 'Seattle, WA'
     },
     {
+      date: '2026-12-08',
+      venue: 'OneSixOne Holiday Soirée · Private Event',
+      venueUrl: 'https://www.onesixone.ventures/',
+      location: 'Medina, WA',
+      url: 'https://luma.com/ptfr8hqx'
+    },
+    {
       date: '2026-12-12',
       venue: '1nemoresong',
-      location: 'Seattle, WA'
+      location: 'Seattle, WA',
+      url: 'https://1nemore.com'
     },
     {
       date: '2026-12-18',
@@ -172,6 +180,18 @@
       date: '2026-12-31',
       venue: 'NYE Party @ Good Bar',
       location: 'Seattle, WA'
+    },
+    {
+      date: '2027-01-06',
+      venue: 'WYD Wednesday',
+      location: 'Seattle, WA'
+    },
+    {
+      date: '2027-01-21',
+      endDate: '2027-01-22',
+      venue: 'DJ Set',
+      location: 'Colombia',
+      timeZone: 'America/Bogota'
     },
     {
       date: '2027-01-28',
@@ -249,7 +269,13 @@
       date.dateTime = show.date;
       if (show.endDate) date.setAttribute('aria-label', `${show.date} through ${show.endDate}`);
       row.append(date);
-      row.append(make('span', 'event-venue', show.venue));
+      const venue = make(show.venueUrl ? 'a' : 'span', 'event-venue', show.venue);
+      if (show.venueUrl) {
+        venue.href = show.venueUrl;
+        venue.target = '_blank';
+        venue.rel = 'noopener noreferrer';
+      }
+      row.append(venue);
       if (show.location) row.append(make('span', 'event-location', show.location));
 
       if (show.url) {
