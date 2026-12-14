@@ -189,6 +189,11 @@
       url: 'https://www.instagram.com/viceseattle/'
     },
     {
+      date: '2027-01-15',
+      venue: 'Familiar Faces @ The Crocodile',
+      location: 'Seattle, WA'
+    },
+    {
       date: '2027-01-21',
       endDate: '2027-01-22',
       venue: 'DJ Set',
