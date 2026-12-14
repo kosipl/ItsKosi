@@ -185,7 +185,8 @@
     {
       date: '2027-01-06',
       venue: 'WYD Wednesday',
-      location: 'Seattle, WA'
+      location: 'Seattle, WA',
+      url: 'https://www.instagram.com/viceseattle/'
     },
     {
       date: '2027-01-21',
