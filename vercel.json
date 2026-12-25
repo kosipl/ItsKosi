@@ -1,0 +1,23 @@
+{
+  "headers": [
+    {
+      "source": "/(mediakit|kosi-media-kit.pdf)",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex"
+        },
+        {
+          "key": "Content-Disposition",
+          "value": "inline; filename=kosi-media-kit.pdf"
+        }
+      ]
+    }
+  ],
+  "rewrites": [
+    {
+      "source": "/mediakit",
+      "destination": "/kosi-media-kit.pdf"
+    }
+  ]
+}
