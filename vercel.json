@@ -1,7 +1,7 @@
 {
   "headers": [
     {
-      "source": "/(mediakit|media-kit.html|kosi-media-kit.pdf)",
+      "source": "/(mediakit|media-kit.html|kit-1.jpg|kit-2.jpg|kosi-media-kit.pdf)",
       "headers": [
         {
           "key": "X-Robots-Tag",
