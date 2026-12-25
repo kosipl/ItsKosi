@@ -11,9 +11,12 @@
 body {margin:0 auto;padding:0 12px 24px;max-width:900px;background:#f7f4ee;color:#2b2622}
 header {display:flex;align-items:center;justify-content:space-between;padding:18px 0}
 a {color:inherit;text-decoration:none;font:900 28px Archivo,sans-serif;letter-spacing:-.05em}
-a:last-child {font:500 12px 'IBM Plex Mono',monospace;letter-spacing:.08em;text-transform:uppercase;background:#2b2622;color:#f7f4ee;padding:14px 18px}
-a:last-child:hover {background:#69432e}
+header a:last-child {font:500 12px 'IBM Plex Mono',monospace;letter-spacing:.08em;text-transform:uppercase;background:#2b2622;color:#f7f4ee;padding:14px 18px}
+header a:last-child:hover {background:#69432e}
 img {display:block;width:100%;height:auto;margin-bottom:12px}
+figure {position:relative;margin:0}
+figure a {position:absolute;left:var(--x);top:var(--y);width:var(--w);height:var(--h)}
+figure a:hover,figure a:focus-visible {outline:2px solid #f7f4ee;outline-offset:1px;border-radius:4px}
 </style>
 </head>
 <body>
@@ -23,7 +26,15 @@ img {display:block;width:100%;height:auto;margin-bottom:12px}
 </header>
 <main aria-label="Kosi media kit">
 <img src="/kit-1.jpg" alt="Kosi media kit, page 1 of 2. Biography, social audience and engagement.">
+<figure>
 <img src="/kit-2.jpg" alt="Kosi media kit, page 2 of 2. Brand experiences, audience insights and partnerships. Contact contact@itskosi.com.">
+<a href="https://www.instagram.com/kosipl/" aria-label="Instagram" style="--x:38%;--y:79.36%;--w:11.76%;--h:3.25%"></a>
+<a href="https://www.tiktok.com/@kosipl" aria-label="TikTok" style="--x:57.52%;--y:79.41%;--w:13.57%;--h:3.25%"></a>
+<a href="https://www.youtube.com/@iisokk" aria-label="YouTube" style="--x:38.06%;--y:83.37%;--w:12.81%;--h:3.25%"></a>
+<a href="https://soundcloud.com/iisokk" aria-label="SoundCloud" style="--x:57.57%;--y:83.41%;--w:12.81%;--h:3.25%"></a>
+<a href="mailto:contact@itskosi.com" aria-label="Email contact@itskosi.com" style="--x:33%;--y:88.5%;--w:36%;--h:3.3%"></a>
+<a href="https://itskosi.com" aria-label="ItsKosi.com" style="--x:45.79%;--y:92.41%;--w:12.53%;--h:2.2%"></a>
+</figure>
 </main>
 </body>
 </html>
