@@ -208,7 +208,6 @@
   ];
 
   let shows = savedShows;
-  const archive = savedShows.filter(show => show.date < '2026-12-26');
 
   async function refreshShows() {
     try {
@@ -216,9 +215,8 @@
       if (!response.ok) return;
       const events = await response.json();
       if (!Array.isArray(events)) return;
-      // Keep the original dates until the initial import has populated the feed.
-      if (!events.length && shows === savedShows) return;
-      shows = archive.concat(events.filter(event => event.date >= '2026-12-26'));
+      // Calendar owns both past and upcoming dates, including edits and removals.
+      shows = events;
       schedule();
     } catch {
       // Keep the last successful schedule during outages.
