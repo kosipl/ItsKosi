@@ -1,4 +1,10 @@
 {
+  "rewrites": [
+    {
+      "source": "/mediakit",
+      "destination": "/media-kit.html"
+    }
+  ],
   "headers": [
     {
       "source": "/(mediakit|media-kit.html|kit-1.jpg|kit-2.jpg|kosi-media-kit.pdf)",
@@ -19,10 +25,9 @@
       ]
     }
   ],
-  "rewrites": [
-    {
-      "source": "/mediakit",
-      "destination": "/media-kit.html"
+  "functions": {
+    "api/booking.js": {
+      "maxDuration": 30
     }
-  ]
+  }
 }

@@ -345,52 +345,7 @@
   ...this.state, menuExpanded: String(this.state.menu), menuClass: 'menu-opening',
   marquee: true, staticCred: false, notSent: !this.state.sent, notSubmitting: !this.state.submitting,
   openMenu: () => { this.setState({menu:true}, () => requestAnimationFrame(() => document.querySelector('.menu-close')?.focus())); document.body.style.overflow = 'hidden'; },
-  closeMenu: () => this._closeMenu(), submit: (e) => this._submit(e)
+  closeMenu: () => this._closeMenu()
  }; }
-  async _submit(e) {
-    e.preventDefault();
-    if (this.state.submitting) return;
-    const form = e.currentTarget;
-    const fields = new FormData(form);
 
-    // Honeypot submissions get a quiet success state without reaching email.
-    if (String(fields.get('_honey') || '').trim()) {
-      form.reset();
-      this.setState({ sent: true, submitting: false, submitError: false });
-      return;
-    }
-
-    const clean = (name, max = 240) => String(fields.get(name) || '').trim().replace(/[\r\n]+/g, ' ').slice(0, max);
-    const name = clean('name', 120);
-    const email = clean('email', 180);
-    const eventType = clean('event_type', 120);
-    const eventDate = clean('event_date', 80);
-    const message = String(fields.get('message') || '').trim().slice(0, 5000);
-    const subject = 'New booking inquiry — ' + (eventType || 'Event') + ' — ' + (eventDate || 'Date TBD');
-
-    this.setState({ submitting: true, submitError: false });
-    try {
-      const response = await fetch('https://formsubmit.co/ajax/6870be49db96c158057a0ae0fe96b5ae', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
-        body: JSON.stringify({
-          _subject: subject,
-          _template: 'table',
-          _replyto: email,
-          Name: name,
-          Email: email,
-          'Event Type': eventType,
-          'Event Date': eventDate,
-          'Event Details': message,
-          'Submitted From': 'itskosi.com'
-        })
-      });
-      const result = await response.json().catch(() => ({}));
-      if (!response.ok || result.success === false) throw new Error('Submission rejected');
-      form.reset();
-      this.setState({ sent: true, submitting: false, submitError: false });
-    } catch (_) {
-      this.setState({ submitting: false, submitError: true });
-    }
-  }
 }</script></body></html>

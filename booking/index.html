@@ -30,6 +30,7 @@
 <script>try{if(location.hash||new URLSearchParams(location.search).get('section'))document.documentElement.classList.add('kosi-deep-link');}catch(_){}</script>
 <script src="/support.js"></script>
 <script type="module" src="/src/analytics.ts"></script>
+<script src="/booking-form.js" defer></script>
 </head>
 <body>
 <x-dc>
@@ -280,27 +281,27 @@
           <a class="booking-direct-link" href="mailto:contact@itskosi.com?subject=Booking%20inquiry" aria-label="Email Kosi directly at contact@itskosi.com">Email me <span class="booking-direct-arrow" aria-hidden="true">↗</span></a>
         </div>
         <sc-if value="{{ notSent }}" hint-placeholder-val="{{ true }}">
-          <form class="booking-form" action="https://formsubmit.co/ajax/6870be49db96c158057a0ae0fe96b5ae" method="POST" onSubmit="{{ submit }}" style="width:100%;max-width:860px;margin:0 auto;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(18px,2.6vw,30px);">
+          <form class="booking-form" action="/api/booking" method="POST" onSubmit="{{ submit }}" style="width:100%;max-width:860px;margin:0 auto;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(18px,2.6vw,30px);">
             <input type="text" name="_honey" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-10000px;width:1px;height:1px;overflow:hidden;">
             <label style="display:flex;flex-direction:column;gap:9px;">
               <span style="font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:.22em;color:#7A6E60;">NAME</span>
-              <input type="text" name="name" autocomplete="name" required="required" style="background:none;border:none;border-bottom:1px solid rgba(43,38,34,.4);padding:10px 0;font-size:17px;color:#2B2622;outline:none;">
+              <input type="text" name="name" maxlength="120" autocomplete="name" required="required" style="background:none;border:none;border-bottom:1px solid rgba(43,38,34,.4);padding:10px 0;font-size:17px;color:#2B2622;outline:none;">
             </label>
             <label style="display:flex;flex-direction:column;gap:9px;">
               <span style="font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:.22em;color:#7A6E60;">EMAIL</span>
-              <input type="email" name="email" autocomplete="email" required="required" style="background:none;border:none;border-bottom:1px solid rgba(43,38,34,.4);padding:10px 0;font-size:17px;color:#2B2622;outline:none;">
+              <input type="email" name="email" maxlength="180" autocomplete="email" required="required" style="background:none;border:none;border-bottom:1px solid rgba(43,38,34,.4);padding:10px 0;font-size:17px;color:#2B2622;outline:none;">
             </label>
             <label style="display:flex;flex-direction:column;gap:9px;">
               <span style="font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:.22em;color:#7A6E60;">EVENT TYPE</span>
-              <input type="text" name="event_type" placeholder="Club night, wedding, brand event…" required="required" style="background:none;border:none;border-bottom:1px solid rgba(43,38,34,.4);padding:10px 0;font-size:17px;color:#2B2622;outline:none;">
+              <input type="text" name="event_type" maxlength="120" placeholder="Club night, wedding, brand event…" required="required" style="background:none;border:none;border-bottom:1px solid rgba(43,38,34,.4);padding:10px 0;font-size:17px;color:#2B2622;outline:none;">
             </label>
             <label style="display:flex;flex-direction:column;gap:9px;">
               <span style="font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:.22em;color:#7A6E60;">DATE</span>
-              <input type="text" name="event_date" placeholder="MM / DD / YYYY" required="required" style="background:none;border:none;border-bottom:1px solid rgba(43,38,34,.4);padding:10px 0;font-size:17px;color:#2B2622;outline:none;">
+              <input type="text" name="event_date" maxlength="80" placeholder="MM / DD / YYYY" required="required" style="background:none;border:none;border-bottom:1px solid rgba(43,38,34,.4);padding:10px 0;font-size:17px;color:#2B2622;outline:none;">
             </label>
             <label style="grid-column:1/-1;display:flex;flex-direction:column;gap:9px;">
               <span style="font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:.22em;color:#7A6E60;">TELL ME ABOUT IT</span>
-              <textarea name="message" rows="3" required="required" style="background:none;border:none;border-bottom:1px solid rgba(43,38,34,.4);padding:10px 0;font-size:17px;color:#2B2622;outline:none;resize:vertical;"></textarea>
+              <textarea name="message" maxlength="5000" rows="3" required="required" style="background:none;border:none;border-bottom:1px solid rgba(43,38,34,.4);padding:10px 0;font-size:17px;color:#2B2622;outline:none;resize:vertical;"></textarea>
             </label>
             <div style="grid-column:1/-1;display:flex;justify-content:center;">
               <sc-if value="{{ notSubmitting }}" hint-placeholder-val="{{ true }}">
@@ -311,7 +312,7 @@
               </sc-if>
             </div>
             <sc-if value="{{ submitError }}" hint-placeholder-val="{{ false }}">
-              <p role="alert" style="grid-column:1/-1;margin:0;text-align:center;font-size:16px;line-height:1.5;color:#7A342A;">That inquiry didn't send. Please check your connection and try again.</p>
+              <p role="alert" style="grid-column:1/-1;margin:0;text-align:center;font-size:16px;line-height:1.5;color:#7A342A;">We couldn't confirm your inquiry was sent. Your details are still here—please try again or email contact@itskosi.com.</p>
             </sc-if>
           </form>
         </sc-if>
@@ -382,50 +383,5 @@
   openMenu: () => { this.setState({menu:true}, () => requestAnimationFrame(() => document.querySelector('.menu-close')?.focus())); document.body.style.overflow = 'hidden'; },
   closeMenu: () => this._closeMenu(), submit: (e) => this._submit(e)
  }; }
-  async _submit(e) {
-    e.preventDefault();
-    if (this.state.submitting) return;
-    const form = e.currentTarget;
-    const fields = new FormData(form);
-
-    // Honeypot submissions get a quiet success state without reaching email.
-    if (String(fields.get('_honey') || '').trim()) {
-      form.reset();
-      this.setState({ sent: true, submitting: false, submitError: false });
-      return;
-    }
-
-    const clean = (name, max = 240) => String(fields.get(name) || '').trim().replace(/[\r\n]+/g, ' ').slice(0, max);
-    const name = clean('name', 120);
-    const email = clean('email', 180);
-    const eventType = clean('event_type', 120);
-    const eventDate = clean('event_date', 80);
-    const message = String(fields.get('message') || '').trim().slice(0, 5000);
-    const subject = 'New booking inquiry — ' + (eventType || 'Event') + ' — ' + (eventDate || 'Date TBD');
-
-    this.setState({ submitting: true, submitError: false });
-    try {
-      const response = await fetch('https://formsubmit.co/ajax/6870be49db96c158057a0ae0fe96b5ae', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
-        body: JSON.stringify({
-          _subject: subject,
-          _template: 'table',
-          _replyto: email,
-          Name: name,
-          Email: email,
-          'Event Type': eventType,
-          'Event Date': eventDate,
-          'Event Details': message,
-          'Submitted From': 'itskosi.com'
-        })
-      });
-      const result = await response.json().catch(() => ({}));
-      if (!response.ok || result.success === false) throw new Error('Submission rejected');
-      form.reset();
-      this.setState({ sent: true, submitting: false, submitError: false });
-    } catch (_) {
-      this.setState({ submitting: false, submitError: true });
-    }
-  }
+  _submit(e) { return window.KosiBooking.submit(this, e); }
 }</script></body></html>
