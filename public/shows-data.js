@@ -295,7 +295,7 @@
       if (show.location) row.append(make('span', 'event-location', show.location));
 
       if (show.url) {
-        const link = make('a', 'event-details', 'DETAILS ↗');
+        const link = make('a', 'event-details', show.tickets ? 'TICKETS ↗' : 'DETAILS ↗');
         link.href = show.url;
         link.target = '_blank';
         link.rel = 'noopener noreferrer';

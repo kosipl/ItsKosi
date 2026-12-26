@@ -33,6 +33,26 @@ function publicLocation(value) {
   return city + ', ' + state;
 }
 
+// Only an explicitly labeled line may publish a link alongside personal notes.
+// Preserve existing listings whose entire description is a single URL.
+function publicLink(description) {
+  const notes = String(description || '').trim();
+  const lines = notes.split(/\r?\n|<br\s*\/?>|<\/?(?:div|p)>/i);
+  const labeled = lines.map(line => line.trim().match(/^(tickets|details):\s*(.+)$/i)).filter(Boolean);
+  if (labeled.length > 1) return {};
+  const [entry] = labeled;
+  const value = entry ? entry[2] : notes;
+  // Calendar sometimes wraps a pasted URL in an HTML anchor.
+  const anchor = value.match(/^<a\s+[^>]*?\bhref=["']([^"']+)["'][^>]*>[^<>]*<\/a>$/i);
+  const link = anchor ? anchor[1].replace(/&amp;/gi, '&') : value;
+  if (!/^https?:\/\/[^\s<>"']+$/i.test(link) || !URL.canParse(link)) return {};
+  const url = new URL(link);
+  if (url.username || url.password) return {};
+  return entry?.[1].toLowerCase() === 'tickets'
+    ? {url: url.href, tickets: true}
+    : {url: url.href};
+}
+
 function listing(component) {
   const get = key => component.getFirstPropertyValue(key);
   if (get('status') === 'CANCELLED' || ['PRIVATE','CONFIDENTIAL'].includes(get('class')) ||
@@ -57,9 +77,7 @@ function listing(component) {
   const zone = component.getFirstProperty('dtstart').getParameter('tzid');
   if (zone && Intl.supportedValuesOf('timeZone').includes(zone)) show.timeZone = zone;
   if (show.location === 'Colombia') show.timeZone = 'America/Bogota';
-  const link = String(get('description') || '').trim().match(/^https?:\/\/[^\s<>"']+$/i)?.[0];
-  if (link && URL.canParse(link)) show.url = new URL(link).href;
-  return [show];
+  return [{...show, ...publicLink(get('description'))}];
 }
 
 export default async function handler(req, res) {

@@ -41,3 +41,45 @@ test('only publish approved fields and redact private bookings before JSON', asy
     {date:'2027-01-21',endDate:'2027-01-22',venue:'Show',location:'',url:'https://example.org/invite'}
   ]);
 });
+
+test('ticket and details lines publish only the chosen link alongside private notes', async t => {
+  const original = global.fetch;
+  const previous = process.env.KOSI_SHOWS_ICAL_URL;
+  t.after(() => {
+    global.fetch = original;
+    if (previous === undefined) delete process.env.KOSI_SHOWS_ICAL_URL;
+    else process.env.KOSI_SHOWS_ICAL_URL = previous;
+  });
+  const calendar = 'c_3231aec9f19573bc7ebcd3076d4b046992f6a2f10aff656b0f45f7a09fe3980d%40group.calendar.google.com';
+  process.env.KOSI_SHOWS_ICAL_URL = 'https://calendar.google.com/calendar/ical/' + calendar + '/private-test/basic.ics';
+  const ticket = 'https://example.org/sale?a=1&b=2';
+  const notes = 'Personal reminder: https://example.org/backstage';
+  const entries = [
+    ['[Public] Concert', notes + '\\nTickets: ' + ticket + '\\nCall client'],
+    ['[Public] Free show', 'Details: https://example.org/show\\n' + notes],
+    ['[Public] Rich text', '<div>tickets: <a href="https://example.org/sale?a=1&amp;b=2">Buy</a></div>' + notes],
+    ['[Public] Unmarked', notes + '\\n' + ticket],
+    ['[Public] Unsafe', 'Tickets: javascript:alert(1)'],
+    ['[Public] Ambiguous', 'Tickets: ' + ticket + '\\nDetails: https://example.org/show'],
+    ['[Private] Client', 'Tickets: ' + ticket],
+    ['[Public] Extra text', 'Tickets: ' + ticket + ' call client']
+  ];
+  const events = entries.flatMap(([title, description]) => [
+    'BEGIN:VEVENT', 'SUMMARY:' + title, 'DESCRIPTION:' + description,
+    'DTSTART;VALUE=DATE:20270121', 'END:VEVENT'
+  ]);
+  global.fetch = async () => new Response(['BEGIN:VCALENDAR', 'VERSION:2.0',
+    ...events, 'END:VCALENDAR'].join('\r\n'));
+  const res = {
+    setHeader() {},
+    status(code) { this.code = code; return this; },
+    json(data) { this.data = data; }
+  };
+  await handler({}, res);
+  assert.equal(res.code, 200);
+  assert.deepEqual(res.data.map(show => [show.url, show.tickets]), [
+    [ticket,true], ['https://example.org/show',undefined], [ticket,true],
+    ...Array(5).fill([undefined,undefined])
+  ]);
+  assert.doesNotMatch(JSON.stringify(res.data), /backstage|reminder|client/i);
+});
