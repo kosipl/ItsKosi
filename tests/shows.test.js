@@ -58,6 +58,11 @@ test('ticket and details lines publish only the chosen link alongside private no
     ['[Public] Concert', notes + '\\nTickets: ' + ticket + '\\nCall client'],
     ['[Public] Free show', 'Details: https://example.org/show\\n' + notes],
     ['[Public] Rich text', '<div>tickets: <a href="https://example.org/sale?a=1&amp;b=2">Buy</a></div>' + notes],
+    ['[Public] Domain', '1nemore.com'],
+    ['[Public] Calendar formatting', '<div><a href="https://1nemore.com">1nemore.com</a><br></div>'],
+    ['[Public] Ticket', 'Ticket: example.org/sale\\nCall client'],
+    ['[Public] Plain host with notes', 'example.org/backstage\\nCall client'],
+    ['[Public] Email', 'client@example.org'],
     ['[Public] Unmarked', notes + '\\n' + ticket],
     ['[Public] Unsafe', 'Tickets: javascript:alert(1)'],
     ['[Public] Ambiguous', 'Tickets: ' + ticket + '\\nDetails: https://example.org/show'],
@@ -79,7 +84,9 @@ test('ticket and details lines publish only the chosen link alongside private no
   assert.equal(res.code, 200);
   assert.deepEqual(res.data.map(show => [show.url, show.tickets]), [
     [ticket,true], ['https://example.org/show',undefined], [ticket,true],
-    ...Array(5).fill([undefined,undefined])
+    ['https://1nemore.com/',undefined], ['https://1nemore.com/',undefined],
+    ['https://example.org/sale',true],
+    ...Array(7).fill([undefined,undefined])
   ]);
   assert.doesNotMatch(JSON.stringify(res.data), /backstage|reminder|client/i);
 });

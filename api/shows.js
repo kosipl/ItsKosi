@@ -38,17 +38,23 @@ function publicLocation(value) {
 function publicLink(description) {
   const notes = String(description || '').trim();
   const lines = notes.split(/\r?\n|<br\s*\/?>|<\/?(?:div|p)>/i);
-  const labeled = lines.map(line => line.trim().match(/^(tickets|details):\s*(.+)$/i)).filter(Boolean);
+  const labeled = lines.map(line => line.trim().match(/^(tickets?|details):\s*(.+)$/i)).filter(Boolean);
   if (labeled.length > 1) return {};
   const [entry] = labeled;
-  const value = entry ? entry[2] : notes;
+  const value = (entry ? entry[2] : notes)
+    .replace(/<br\s*\/?>|<\/?(?:div|p|span)(?:\s[^>]*)?>/gi, '\n').trim();
   // Calendar sometimes wraps a pasted URL in an HTML anchor.
   const anchor = value.match(/^<a\s+[^>]*?\bhref=["']([^"']+)["'][^>]*>[^<>]*<\/a>$/i);
-  const link = anchor ? anchor[1].replace(/&amp;/gi, '&') : value;
+  let link = anchor ? anchor[1].replace(/&amp;/gi, '&') : value;
+  // Calendar may export only the visible domain of an auto-linked address.
+  // Match the whole value, never search for domains inside personal notes.
+  if (/^(?:[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\.)+[a-z]{2,63}(?:[/?#][^\s<>"']*)?$/i.test(link)) {
+    link = 'https://' + link;
+  }
   if (!/^https?:\/\/[^\s<>"']+$/i.test(link) || !URL.canParse(link)) return {};
   const url = new URL(link);
   if (url.username || url.password) return {};
-  return entry?.[1].toLowerCase() === 'tickets'
+  return /^tickets?$/i.test(entry?.[1])
     ? {url: url.href, tickets: true}
     : {url: url.href};
 }
