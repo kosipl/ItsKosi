@@ -17,10 +17,23 @@ const states = new Set((
   'NE NV NH NJ NM NY NC ND OH OK OR PA RI SC SD TN TX UT VT VA WA WV WI WY PR GU VI AS MP'
 ).split(' '));
 
+// A Google place can contain only the venue name, or the full postal address.
+function colombiaLocation(location) {
+  if (/^delirium social club$/i.test(location)) return 'Cartagena, Colombia';
+  if (!/(?:^|[,\n])\s*Colombia$/i.test(location)) return '';
+  const parts = location.split(/[,\n]+/).map(part => part.trim());
+  parts.pop();
+  if (/^bol[ií]var$/i.test(parts.at(-1))) parts.pop();
+  const city = parts.pop()?.replace(/^\d{6}\s+|\s+\d{6}$/g, '');
+  if (/^cartagena(?: de indias)?$/i.test(city)) return 'Cartagena, Colombia';
+  return 'Colombia';
+}
+
 // Never send the raw Google Location field to the browser, even on public events.
 function publicLocation(value) {
   const location = String(value || '').trim();
-  if (location === 'Colombia') return 'Colombia';
+  const colombia = colombiaLocation(location);
+  if (colombia) return colombia;
   const parts = location.split(/[,\n]+/).map(part => part.trim()).filter(Boolean);
   if (/^(?:USA|US|United States(?: of America)?)$/i.test(parts.at(-1))) parts.pop();
   const region = parts.pop()?.match(/^([A-Za-z]{2})(?:\s+\d{5}(?:-\d{4})?)?$/);
@@ -101,7 +114,7 @@ function listing(component) {
   if (endDate > date) show.endDate = endDate;
   const zone = component.getFirstProperty('dtstart').getParameter('tzid');
   if (zone && Intl.supportedValuesOf('timeZone').includes(zone)) show.timeZone = zone;
-  if (show.location === 'Colombia') show.timeZone = 'America/Bogota';
+  if (show.location === 'Colombia' || show.location.endsWith(', Colombia')) show.timeZone = 'America/Bogota';
   return [{...show, ...publicLink(get('description'))}];
 }
 

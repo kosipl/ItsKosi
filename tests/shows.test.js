@@ -34,7 +34,12 @@ test('only publish approved fields and redact private bookings before JSON', asy
     ...event('[Private] Client', String.raw`Club\, 123 Main St\, Seattle\, WA 98101\, USA`),
     ...event('[Public] Invite Only', 'Secret Club'),
     ...event('[Private] Client', 'Colombia'),
-    ...event('[Public] DJ Set', 'Colombia'), 'END:VCALENDAR'].join('\r\n'));
+    ...event('[Public] DJ Set', 'Colombia'),
+    ...event('[Public] DJ Set', 'Delirium Social Club'),
+    ...event('[Public] Set', String.raw`Calle 12 #45\, Cartagena de Indias\, Bolívar\, Colombia`),
+    ...event('[Public] Set', String.raw`Secret address\, 130001 Cartagena\, Colombia`),
+    ...event('[Public] Set', String.raw`Secret address\, Colombia`),
+    ...event('[Private] Client', 'Delirium Social Club'), 'END:VCALENDAR'].join('\r\n'));
   const res = {
     setHeader() {},
     status(code) { this.code = code; return this; },
@@ -43,7 +48,10 @@ test('only publish approved fields and redact private bookings before JSON', asy
   await handler({}, res);
   assert.equal(res.code, 200);
   assert.deepEqual(res.data.slice(2).map(show => show.location),
-    ['Seattle, WA','South Lake Tahoe, CA','', 'Seattle, WA', 'Seattle, WA', 'Seattle, WA', 'Miami, FL', undefined, 'Colombia']);
+    ['Seattle, WA','South Lake Tahoe, CA','', 'Seattle, WA', 'Seattle, WA', 'Seattle, WA', 'Miami, FL', undefined, 'Colombia',
+      'Cartagena, Colombia', 'Cartagena, Colombia', 'Cartagena, Colombia', 'Colombia', 'Cartagena, Colombia']);
+  assert.equal(res.data.find(show => show.location === 'Cartagena, Colombia').timeZone, 'America/Bogota');
+  assert.doesNotMatch(JSON.stringify(res.data), /Calle 12|130001|Delirium Social Club/);
   for (const show of res.data.filter(row => row.venue === 'Private Event')) {
     assert.deepEqual(show, {date:'2027-01-21',endDate:'2027-01-22',venue:'Private Event',
       ...(show.location ? {location: show.location} : {})});

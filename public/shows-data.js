@@ -192,10 +192,10 @@
       url: 'https://laylo.com/laylo-2a1yamj/1CEz4C?utm_medium=social&utm_source=linktree&utm_campaign=seattle+%E2%80%A2+fri+jan+15th'
     },
     {
-      date: '2027-01-21',
-      endDate: '2027-01-22',
+      date: '2027-01-22',
       venue: 'DJ Set',
-      location: 'Colombia',
+      location: 'Cartagena, Colombia',
+      url: 'https://www.instagram.com/deliriumsocialclub/',
       timeZone: 'America/Bogota'
     },
     {
