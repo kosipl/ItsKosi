@@ -2,7 +2,7 @@
   document.documentElement.classList.add('shows-motion-ready');
 
   // Store full dates so shows keep their original year as the calendar advances.
-  const shows = [
+  const savedShows = [
     {
       date: '2026-09-04',
       venue: 'Comet Tavern · Capitol Hill',
@@ -17,8 +17,7 @@
     },
     {
       date: '2026-09-11',
-      venue: 'Private Event',
-      location: 'Seattle'
+      venue: 'Private Event'
     },
     {
       date: '2026-09-12',
@@ -40,9 +39,7 @@
     },
     {
       date: '2026-09-25',
-      venue: 'Private Event',
-      location: 'Atlanta',
-      timeZone: 'America/New_York'
+      venue: 'Private Event'
     },
     {
       date: '2026-09-30',
@@ -97,13 +94,11 @@
     },
     {
       date: '2026-10-23',
-      venue: 'Private Event',
-      location: 'Seattle'
+      venue: 'Private Event'
     },
     {
       date: '2026-10-24',
-      venue: 'Private Event',
-      location: 'Seattle'
+      venue: 'Private Event'
     },
     {
       date: '2026-10-27',
@@ -150,20 +145,15 @@
     },
     {
       date: '2026-11-29',
-      venue: 'Private Event',
-      location: 'Seattle, WA'
+      venue: 'Private Event'
     },
     {
       date: '2026-12-04',
-      venue: 'Kgodd Album Pre-Release Party - Invite Only',
-      location: 'Seattle, WA'
+      venue: 'Private Event'
     },
     {
       date: '2026-12-08',
-      venue: 'OneSixOne Holiday Soirée · Private Event',
-      venueUrl: 'https://www.onesixone.ventures/',
-      location: 'Medina, WA',
-      url: 'https://luma.com/ptfr8hqx'
+      venue: 'Private Event'
     },
     {
       date: '2026-12-12',
@@ -209,6 +199,24 @@
       url: 'https://www.theafrohaus.com/'
     }
   ];
+
+  let shows = savedShows;
+  const archive = savedShows.filter(show => show.date < '2026-12-26');
+
+  async function refreshShows() {
+    try {
+      const response = await fetch('/api/shows', { signal: AbortSignal.timeout(9000) });
+      if (!response.ok) return;
+      const events = await response.json();
+      if (!Array.isArray(events)) return;
+      // Keep the original dates until the initial import has populated the feed.
+      if (!events.length && shows === savedShows) return;
+      shows = archive.concat(events.filter(event => event.date >= '2026-12-26'));
+      schedule();
+    } catch {
+      // Keep the last successful schedule during outages.
+    }
+  }
 
   const dateFormat = new Intl.DateTimeFormat('en-US', {
     month: 'short', day: '2-digit', timeZone: 'UTC'
@@ -261,7 +269,7 @@
     const requestedLimit = Number.parseInt(list.dataset.limit || '', 10);
     const visibleShows = Number.isFinite(requestedLimit) ? entries.slice(0, requestedLimit) : entries;
     const stamp = (isArchive ? 'archive:' : 'upcoming:') +
-      visibleShows.map((show) => show.date + ':' + (show.endDate || '') + ':' + show.venue).join('|');
+      JSON.stringify(visibleShows);
     if (list.dataset.showsRendered === stamp) return visibleShows.length;
 
     const fragment = document.createDocumentFragment();
@@ -366,6 +374,8 @@
     });
   };
 
+  refreshShows();
+  setInterval(refreshShows, 300000);
   window.__kosiShows = { sync, schedule };
 
   addEventListener('scroll', schedule, { passive: true });
