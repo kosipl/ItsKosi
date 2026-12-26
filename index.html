@@ -1579,11 +1579,7 @@ class Component extends DCLogic {
     this._syncMotion();
   }
 
-  // The show rows are injected and the entrance classes are written by
-  // /shows-data.js and /home-motion.js, which run before React mounts — the
-  // mount then throws that DOM away, as does any render that remounts a
-  // node. Both hooks are idempotent and re-read the live DOM, so calling
-  // them here restores whatever the last render dropped.
+  // Populate mounted show lists and restore motion when a render replaces nodes.
   _syncMotion() {
     if (window.__kosiShows) window.__kosiShows.sync();
     if (window.__kosiMixes) window.__kosiMixes.sync();

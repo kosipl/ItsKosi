@@ -332,7 +332,9 @@
   };
 
   const sync = () => {
-    const lists = document.querySelectorAll('[data-shows-list]');
+    // Before mount, the runtime reads the raw template to build its React tree.
+    // Injecting fallback rows there makes React own nodes the feed then replaces.
+    const lists = document.querySelectorAll('#dc-root [data-shows-list]');
     if (!lists.length) return;
 
     const groups = groupShows(new Date());

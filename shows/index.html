@@ -334,9 +334,7 @@
   document.addEventListener('keydown', this._keys);
   this._syncShows();
  }
- // /shows-data.js injects the rows before React mounts, and the mount replaces
- // that DOM. This page has no scroll loop of its own, so the restore has to
- // hang off the lifecycle: the hook is idempotent and re-reads the live list.
+ // Populate the mounted list and restore it if a render replaces its container.
  componentDidUpdate() { this._syncShows(); }
  _syncShows() { if (window.__kosiShows) window.__kosiShows.sync(); }
  componentWillUnmount() { document.removeEventListener('keydown', this._keys); document.body.style.overflow = ''; }
