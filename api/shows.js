@@ -33,6 +33,23 @@ function publicLocation(value) {
   return city + ', ' + state;
 }
 
+// Venue-only locations need an approved city. Keep the lookup on the server.
+function privateLocation(value) {
+  const key = String(value || '').trim().toLowerCase();
+  if (!key) return '';
+  let location = value;
+  if (process.env.KOSI_SHOW_CITIES) {
+    try {
+      const cities = JSON.parse(process.env.KOSI_SHOW_CITIES);
+      if (Object.hasOwn(cities, key)) location = cities[key];
+    } catch {
+      // An invalid lookup must not take down the rest of the schedule.
+    }
+  }
+  const cityState = publicLocation(location);
+  return cityState.includes(', ') ? cityState : '';
+}
+
 // Only an explicitly labeled line may publish a link alongside personal notes.
 // Preserve existing listings whose entire description is a single URL.
 function publicLink(description) {
@@ -75,6 +92,8 @@ function listing(component) {
   const endDate = end?.toString().slice(0,10);
   if (privateShow || /\bprivate\b|invite.only/i.test(venue)) {
     const listing = {date, venue: 'Private Event'};
+    const city = privateLocation(get('location'));
+    if (city) listing.location = city;
     if (endDate > date) listing.endDate = endDate;
     return [listing];
   }

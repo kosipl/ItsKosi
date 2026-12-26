@@ -3,6 +3,12 @@ import assert from 'node:assert/strict';
 import handler from '../api/shows.js';
 
 test('only publish approved fields and redact private bookings before JSON', async t => {
+  const oldCities = process.env.KOSI_SHOW_CITIES;
+  process.env.KOSI_SHOW_CITIES = JSON.stringify({'secret club':'Miami, FL'});
+  t.after(() => {
+    if (oldCities === undefined) delete process.env.KOSI_SHOW_CITIES;
+    else process.env.KOSI_SHOW_CITIES = oldCities;
+  });
   const previous = process.env.KOSI_SHOWS_ICAL_URL;
   const original = global.fetch;
   t.after(() => {
@@ -25,6 +31,9 @@ test('only publish approved fields and redact private bookings before JSON', asy
     ...event('[Public] Night', String.raw`123 Main St Seattle\, WA`),
     ...event('[Public] Local', String.raw`Seattle\, WA`),
     ...event('[Private] Client', String.raw`Seattle\, WA`),
+    ...event('[Private] Client', String.raw`Club\, 123 Main St\, Seattle\, WA 98101\, USA`),
+    ...event('[Public] Invite Only', 'Secret Club'),
+    ...event('[Private] Client', 'Colombia'),
     ...event('[Public] DJ Set', 'Colombia'), 'END:VCALENDAR'].join('\r\n'));
   const res = {
     setHeader() {},
@@ -34,8 +43,12 @@ test('only publish approved fields and redact private bookings before JSON', asy
   await handler({}, res);
   assert.equal(res.code, 200);
   assert.deepEqual(res.data.slice(2).map(show => show.location),
-    ['Seattle, WA','South Lake Tahoe, CA','', 'Seattle, WA', undefined, 'Colombia']);
-  assert.doesNotMatch(JSON.stringify(res.data), /Main St|Suite|98101|96150|Secret address|Client/);
+    ['Seattle, WA','South Lake Tahoe, CA','', 'Seattle, WA', 'Seattle, WA', 'Seattle, WA', 'Miami, FL', undefined, 'Colombia']);
+  for (const show of res.data.filter(row => row.venue === 'Private Event')) {
+    assert.deepEqual(show, {date:'2027-01-21',endDate:'2027-01-22',venue:'Private Event',
+      ...(show.location ? {location: show.location} : {})});
+  }
+  assert.doesNotMatch(JSON.stringify(res.data), /Secret Club|Main St|Suite|98101|96150|Secret address|Client/);
   assert.deepEqual(res.data.slice(0,2), [
     {date:'2027-01-21',endDate:'2027-01-22',venue:'Private Event'},
     {date:'2027-01-21',endDate:'2027-01-22',venue:'Show',location:'',url:'https://example.org/invite'}

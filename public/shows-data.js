@@ -17,7 +17,8 @@
     },
     {
       date: '2026-09-11',
-      venue: 'Private Event'
+      venue: 'Private Event',
+      location: 'Seattle, WA'
     },
     {
       date: '2026-09-12',
@@ -39,7 +40,8 @@
     },
     {
       date: '2026-09-25',
-      venue: 'Private Event'
+      venue: 'Private Event',
+      location: 'Atlanta, GA'
     },
     {
       date: '2026-09-30',
@@ -94,11 +96,13 @@
     },
     {
       date: '2026-10-23',
-      venue: 'Private Event'
+      venue: 'Private Event',
+      location: 'Seattle, WA'
     },
     {
       date: '2026-10-24',
-      venue: 'Private Event'
+      venue: 'Private Event',
+      location: 'Seattle, WA'
     },
     {
       date: '2026-10-27',
@@ -145,15 +149,18 @@
     },
     {
       date: '2026-11-29',
-      venue: 'Private Event'
+      venue: 'Private Event',
+      location: 'Seattle, WA'
     },
     {
       date: '2026-12-04',
-      venue: 'Private Event'
+      venue: 'Private Event',
+      location: 'Seattle, WA'
     },
     {
       date: '2026-12-08',
-      venue: 'Private Event'
+      venue: 'Private Event',
+      location: 'Seattle, WA'
     },
     {
       date: '2026-12-12',
