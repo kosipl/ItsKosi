@@ -12,14 +12,20 @@ test('only publish approved fields and redact private bookings before JSON', asy
   });
   const calendar = 'c_3231aec9f19573bc7ebcd3076d4b046992f6a2f10aff656b0f45f7a09fe3980d%40group.calendar.google.com';
   process.env.KOSI_SHOWS_ICAL_URL = 'https://calendar.google.com/calendar/ical/' + calendar + '/private-test/basic.ics';
-  const event = title => [
-    'BEGIN:VEVENT', 'SUMMARY:' + title, 'LOCATION:Secret address',
+  const event = (title, location = 'Secret address') => [
+    'BEGIN:VEVENT', 'SUMMARY:' + title, 'LOCATION:' + location,
     'DESCRIPTION:https://example.org/invite', 'ATTENDEE:mailto:client@example.org',
     'DTSTART;VALUE=DATE:20270121', 'DTEND;VALUE=DATE:20270123', 'END:VEVENT'
   ];
   global.fetch = async () => new Response(['BEGIN:VCALENDAR','VERSION:2.0',
     ...event('[Private] Client name'), ...event('Unmarked hold'),
-    ...event('[Public] Show'), 'END:VCALENDAR'].join('\r\n'));
+    ...event('[Public] Show'),
+    ...event('[Public] Concert', String.raw`Club\, 123 Main St\, Suite 4\, Seattle\, WA 98101\, USA`),
+    ...event('[Public] Festival', String.raw`123 Main St\nSouth Lake Tahoe\, CA 96150-1234`),
+    ...event('[Public] Night', String.raw`123 Main St Seattle\, WA`),
+    ...event('[Public] Local', String.raw`Seattle\, WA`),
+    ...event('[Private] Client', String.raw`Seattle\, WA`),
+    ...event('[Public] DJ Set', 'Colombia'), 'END:VCALENDAR'].join('\r\n'));
   const res = {
     setHeader() {},
     status(code) { this.code = code; return this; },
@@ -27,8 +33,11 @@ test('only publish approved fields and redact private bookings before JSON', asy
   };
   await handler({}, res);
   assert.equal(res.code, 200);
-  assert.deepEqual(res.data, [
+  assert.deepEqual(res.data.slice(2).map(show => show.location),
+    ['Seattle, WA','South Lake Tahoe, CA','', 'Seattle, WA', undefined, 'Colombia']);
+  assert.doesNotMatch(JSON.stringify(res.data), /Main St|Suite|98101|96150|Secret address|Client/);
+  assert.deepEqual(res.data.slice(0,2), [
     {date:'2027-01-21',endDate:'2027-01-22',venue:'Private Event'},
-    {date:'2027-01-21',endDate:'2027-01-22',venue:'Show',location:'Secret address',url:'https://example.org/invite'}
+    {date:'2027-01-21',endDate:'2027-01-22',venue:'Show',location:'',url:'https://example.org/invite'}
   ]);
 });

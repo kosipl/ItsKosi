@@ -12,6 +12,27 @@ function calendarFeed() {
   return url;
 }
 
+const states = new Set((
+  'AL AK AZ AR CA CO CT DE DC FL GA HI ID IL IN IA KS KY LA ME MD MA MI MN MS MO MT ' +
+  'NE NV NH NJ NM NY NC ND OH OK OR PA RI SC SD TN TX UT VT VA WA WV WI WY PR GU VI AS MP'
+).split(' '));
+
+// Never send the raw Google Location field to the browser, even on public events.
+function publicLocation(value) {
+  const location = String(value || '').trim();
+  if (location === 'Colombia') return 'Colombia';
+  const parts = location.split(/[,\n]+/).map(part => part.trim()).filter(Boolean);
+  if (/^(?:USA|US|United States(?: of America)?)$/i.test(parts.at(-1))) parts.pop();
+  const region = parts.pop()?.match(/^([A-Za-z]{2})(?:\s+\d{5}(?:-\d{4})?)?$/);
+  const state = region?.[1].toUpperCase();
+  const city = parts.pop();
+  if (!states.has(state) || !city || city.length > 60) return '';
+  if (!/^\p{L}[\p{L}\p{M}.'’ -]*$/u.test(city)) return '';
+  if (/\b(?:street|avenue|road|drive|suite|unit|apt|floor|building|boulevard|lane|highway|zip|box)\b/i.test(city)) return '';
+  if (/\b(?:st|ave|rd|dr|blvd|ln|hwy|ct|pl|pkwy|ter|way|ste|bldg|fl|cir|trl|nw|sw|ne|se)\.?$/i.test(city)) return '';
+  return city + ', ' + state;
+}
+
 function listing(component) {
   const get = key => component.getFirstPropertyValue(key);
   if (get('status') === 'CANCELLED' || ['PRIVATE','CONFIDENTIAL'].includes(get('class')) ||
@@ -31,7 +52,7 @@ function listing(component) {
     if (endDate > date) listing.endDate = endDate;
     return [listing];
   }
-  const show = {date, venue, location: String(get('location') || '')};
+  const show = {date, venue, location: publicLocation(get('location'))};
   if (endDate > date) show.endDate = endDate;
   const zone = component.getFirstProperty('dtstart').getParameter('tzid');
   if (zone && Intl.supportedValuesOf('timeZone').includes(zone)) show.timeZone = zone;
